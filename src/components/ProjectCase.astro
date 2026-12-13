@@ -1,0 +1,35 @@
+---
+import { asset, copy, href, type Language } from '../site';
+
+interface Props {
+  language: Language;
+  title: string;
+  intro: string;
+  artwork: { image: string; width: number; height: number };
+  imageAlt: string;
+  visitUrl: string;
+  visitText: string;
+  sections: { title: string; text: string }[];
+}
+
+const { language, title, intro, artwork, imageAlt, visitUrl, visitText, sections } = Astro.props;
+const t = copy[language];
+---
+
+<section class="page-heading project-case-heading">
+  <p class="label">{t.projectCase}</p>
+  <h1>{title}</h1>
+  <p>{intro}</p>
+  <a class="case-action" href={visitUrl} target="_blank" rel="noopener">{visitText} <span aria-hidden="true">↗</span></a>
+</section>
+<img class="case-image" src={asset(artwork.image)} alt={imageAlt}
+  width={artwork.width} height={artwork.height} />
+<div class="case-body">
+  {sections.map((section) => (
+    <section>
+      <h2>{section.title}</h2>
+      <p>{section.text}</p>
+    </section>
+  ))}
+</div>
+<a class="text-link case-back" href={href(language, 'projects')}><span aria-hidden="true">←</span> {t.back}</a>

@@ -1,0 +1,149 @@
+---
+import { contact } from '../content/contact';
+import { canvaDesigns, footballImages } from '../content/graphics';
+import { calendarArtwork, calendarUrl, joinitArtwork, joinitUrl, projects } from '../content/projects';
+import { releases, spotifyArtist } from '../content/releases';
+import { asset, copy, firstName, href, surname, type Language, type Page } from '../site';
+import ProjectCase from './ProjectCase.astro';
+import ProjectGrid from './ProjectGrid.astro';
+
+interface Props {
+  language: Language;
+  page: Page;
+}
+
+const { language, page } = Astro.props;
+const t = copy[language];
+const newestFirst = releases.toSorted((a, b) => b.date.localeCompare(a.date));
+const releaseDateFormat = new Intl.DateTimeFormat(language === 'sv' ? 'sv-SE' : 'en-GB', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
+---
+
+{page === 'contact' && <>
+  <section class="page-heading">
+    <h1>{t.nav.contact}</h1>
+    <p>{t.contactIntro}</p>
+  </section>
+  <address class="contact-links">
+    {contact.email && (
+      <div>
+        <p class="label">{t.contactEmail}</p>
+        <a class="text-link" href={`mailto:${contact.email}`}>{contact.email}</a>
+      </div>
+    )}
+    <div>
+      <p class="label">GitHub</p>
+      <a class="text-link" href={contact.github} target="_blank" rel="noopener">
+        periclitor <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </address>
+</>}
+
+{page === 'home' && <>
+  <section class="hero">
+    <p class="label hero-label">{t.portfolio}</p>
+    <h1 class="name">{firstName} <span>{surname}</span></h1>
+    <div class="hero-bottom">
+      <a class="jump" href="#projects"><span aria-hidden="true">↓</span>{t.projectJump}</a>
+      <div class="bio">
+        <p class="label">{t.draft}</p>
+        <p>{t.bio}</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="projects" aria-labelledby="selected">
+    <h2 id="selected" class="projects-heading">{t.selected}</h2>
+    <ProjectGrid {language} projects={projects.filter((project) => project.featured)} heading="h3" />
+    <a class="text-link all-projects" href={href(language, 'projects')}>{t.allProjects} <span aria-hidden="true">→</span></a>
+  </section>
+</>}
+
+{page === 'projects' && <>
+  <section class="page-heading">
+    <h1>{t.allProjects}</h1>
+  </section>
+  <div class="projects">
+    <ProjectGrid {language} {projects} />
+  </div>
+</>}
+
+{page === 'joinit' && (
+  <ProjectCase {language} title={t.nav.joinit} intro={t.joinitIntro} artwork={joinitArtwork}
+    imageAlt={t.joinitImageAlt} visitUrl={joinitUrl} visitText={t.joinitVisit}
+    sections={[
+      { title: t.joinitContext, text: t.joinitProblem },
+      { title: t.joinitFocus, text: t.joinitGoal },
+    ]} />
+)}
+
+{page === 'calendar' && (
+  <ProjectCase {language} title={t.nav.calendar} intro={t.calendarIntro} artwork={calendarArtwork}
+    imageAlt={t.calendarImageAlt} visitUrl={calendarUrl} visitText={t.calendarVisit}
+    sections={[
+      { title: t.calendarMusic, text: t.calendarMusicText },
+      { title: t.calendarArchive, text: t.calendarArchiveText },
+    ]} />
+)}
+
+{page === 'music' && <>
+  <section class="page-heading">
+    <h1>{t.nav.music}</h1>
+    <p>{t.musicIntro}</p>
+    <a class="text-link artist-link" href={spotifyArtist}>{t.spotifyArtist} <span aria-hidden="true">↗</span></a>
+  </section>
+  {newestFirst.length ? (
+    <ul class="media-grid">
+      {newestFirst.map((release) => (
+        <li>
+          <img src={asset(release.cover)} alt="" width="640" height="640" loading="lazy" />
+          <h2>{release.title}</h2>
+          <time class="release-date" datetime={release.date}>{releaseDateFormat.format(new Date(release.date))}</time>
+          {release.description?.[language] && (
+            <p class="release-description">{release.description[language]}</p>
+          )}
+          <a class="text-link" href={release.spotifyUrl} aria-label={`${t.spotify} · ${release.title}`}>{t.spotify} <span aria-hidden="true">↗</span></a>
+        </li>
+      ))}
+    </ul>
+  ) : <p class="empty-state">{t.musicEmpty}</p>}
+</>}
+
+{page === 'graphics' && <>
+  <section class="page-heading">
+    <h1>{t.nav.graphics}</h1>
+    <p>{t.graphicsIntro}</p>
+  </section>
+  <section class="football" aria-labelledby="football-title">
+    <div class="football-copy">
+      <h2 id="football-title">{t.football}</h2>
+      <p>{t.footballDescription}</p>
+    </div>
+    <figure>
+      <img src={asset(footballImages.garments.image)} alt={footballImages.garments.alt[language]}
+        width={footballImages.garments.width} height={footballImages.garments.height} />
+      <figcaption>{t.footballGarmentsCaption}</figcaption>
+    </figure>
+    <figure>
+      <img src={asset(footballImages.design.image)} alt={footballImages.design.alt[language]}
+        width={footballImages.design.width} height={footballImages.design.height} />
+      <figcaption>{t.footballDesignCaption}</figcaption>
+    </figure>
+  </section>
+  <section class="canva">
+    <h2>{t.canva}</h2>
+    {canvaDesigns.length ? (
+      <ul class="media-grid">
+        {canvaDesigns.map((design) => (
+          <li>
+            <img src={asset(design.image)} alt={design.alt[language]} loading="lazy" />
+            <h3>{design.title[language]}</h3>
+          </li>
+        ))}
+      </ul>
+    ) : <p class="empty-state">{t.graphicsPending}</p>}
+  </section>
+</>}

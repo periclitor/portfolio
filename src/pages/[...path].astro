@@ -1,0 +1,25 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Layout from '../components/Layout.astro';
+import PageContent from '../components/PageContent.astro';
+import { routes, type Language, type Page } from '../site';
+
+export const getStaticPaths = (() =>
+  (Object.keys(routes) as Language[]).flatMap((language) =>
+    (Object.keys(routes[language]) as Page[]).map((page) => ({
+      params: { path: routes[language][page] || undefined },
+      props: { language, page },
+    })),
+  )) satisfies GetStaticPaths;
+
+interface Props {
+  language: Language;
+  page: Page;
+}
+
+const { language, page } = Astro.props;
+---
+
+<Layout {language} {page}>
+  <PageContent {language} {page} />
+</Layout>

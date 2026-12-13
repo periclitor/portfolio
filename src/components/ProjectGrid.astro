@@ -1,0 +1,33 @@
+---
+import type { Project } from '../content/projects';
+import { asset, href, type Language } from '../site';
+
+interface Props {
+  language: Language;
+  projects: Project[];
+  heading?: 'h2' | 'h3';
+}
+
+const { language, projects, heading: Heading = 'h2' } = Astro.props;
+---
+
+<ul class="project-grid" role="list">
+  {projects.map(({ title, artwork, destination, text }) => {
+    const { category, summary, linkText } = text[language];
+    const link = 'page' in destination ? href(language, destination.page) : destination.url;
+
+    return (
+      <li class="project">
+        {artwork && (
+          <div class:list={['project-art image-art', { 'image-art-contain': artwork.fit === 'contain' }]}>
+            <img src={asset(artwork.image)} alt="" width={artwork.width} height={artwork.height} />
+          </div>
+        )}
+        <p class="label">{category}</p>
+        <Heading class="project-title">{title}</Heading>
+        <p>{summary}</p>
+        <a class="text-link" href={link}>{linkText} <span aria-hidden="true">↗</span></a>
+      </li>
+    );
+  })}
+</ul>

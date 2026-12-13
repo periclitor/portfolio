@@ -1,0 +1,59 @@
+---
+import { copy, href, name, type Language, type Page } from '../site';
+import '../styles/global.css';
+
+interface Props {
+  language: Language;
+  page: Page;
+}
+
+const { language, page } = Astro.props;
+const t = copy[language];
+const title = page === 'home' ? name : `${t.nav[page]} · ${name}`;
+const descriptions = { home: t.bio, projects: t.allProjects, music: t.musicIntro, graphics: t.graphicsIntro, joinit: t.joinitIntro, calendar: t.calendarIntro, contact: t.contactIntro };
+const navigation = ['home', 'projects', 'music', 'graphics', 'contact'] as const;
+const languages = ['sv', 'en'] as const;
+const projectCase = page === 'joinit' || page === 'calendar';
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f2eb" />
+    <meta name="description" content={descriptions[page]} />
+    <title>{title}</title>
+    <link rel="canonical" href={new URL(href(language, page), Astro.site)} />
+    {languages.map((locale) => (
+      <link rel="alternate" hreflang={locale} href={new URL(href(locale, page), Astro.site)} />
+    ))}
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <header class="site-header frame">
+      <a class="wordmark" href={href(language, 'home')} aria-label={name}>MH<span>.</span></a>
+      <nav class="navigation" aria-label={t.navigation}>
+        {navigation.map((item) => (
+          <a href={href(language, item)} aria-current={page === item ? 'page' : projectCase && item === 'projects' ? 'location' : undefined}>{t.nav[item]}</a>
+        ))}
+      </nav>
+      <nav class="languages" aria-label={t.language}>
+        {languages.map((locale) => (
+          <a href={href(locale, page)} lang={locale} hreflang={locale}
+            aria-label={locale === 'sv' ? 'Svenska' : 'English'}
+            aria-current={locale === language ? 'page' : undefined}>
+            {locale.toUpperCase()}
+          </a>
+        ))}
+      </nav>
+    </header>
+    <main id="main" class="frame" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer frame">
+      <span>{name}</span>
+      <span>{t.portfolio}</span>
+    </footer>
+  </body>
+</html>
